@@ -867,20 +867,24 @@ elif page == "Workflow History":
             for item in workflows
         ]
 
+        # Format labels separately instead of using a multiline f-string.
+        def format_workflow_label(workflow_id):
+
+            workflow_status = next(
+                (
+                    item.get("status", "unknown")
+                    for item in workflows
+                    if item.get("workflow_id") == workflow_id
+                ),
+                "unknown",
+            )
+
+            return f"Workflow #{workflow_id} - {workflow_status}"
+
         selected_workflow_id = st.selectbox(
             "Select a workflow",
             workflow_ids,
-            format_func=lambda workflow_id: (
-                f"Workflow #{workflow_id} — "
-                f"{next(
-                    (
-                        item.get("status", "unknown")
-                        for item in workflows
-                        if item.get("workflow_id") == workflow_id
-                    ),
-                    "unknown"
-                )}"
-            ),
+            format_func=format_workflow_label,
         )
 
         selected_workflow = get_workflow(
